@@ -9,6 +9,7 @@ from pl_modules.data_module import CMambaDataModule
 from data_utils.data_transforms import DataTransform
 from pytorch_lightning.strategies.ddp import DDPStrategy
 from pytorch_lightning.loggers import TensorBoardLogger
+from pytorch_lightning.callbacks import RichProgressBar
 import warnings
 
 warnings.simplefilter(action='ignore', category=FutureWarning)
@@ -169,7 +170,7 @@ if __name__ == "__main__":
                                    window_size=model.window_size,
                                    )
     
-    callbacks = []
+    callbacks = [RichProgressBar()]
     if args.save_checkpoints:
         checkpoint_callback = pl.callbacks.ModelCheckpoint(
             save_top_k=1,
