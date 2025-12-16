@@ -16,6 +16,7 @@ from data_utils.data_transforms import DataTransform
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 import warnings
+from tqdm import tqdm
 
 warnings.simplefilter(action='ignore', category=FutureWarning)
 
@@ -133,12 +134,12 @@ def load_model(config, ckpt_path):
     return model, normalize
 
 @torch.no_grad()
-def run_model(model, dataloader, factors=None):
+def run_model(model, dataloader, factors=None, split_name=''):
     target_list = []
     preds_list = []
     timetamps = []
     with torch.no_grad():
-        for batch in dataloader:
+        for batch in tqdm(dataloader, desc=f'Evaluating {split_name} set'):
             ts = batch.get('Timestamp').numpy().reshape(-1)
             target = batch.get(model.y_key).numpy().reshape(-1)
             features = batch.get('features').to(model.device)
@@ -217,7 +218,7 @@ if __name__ == "__main__":
     txt = print_format.format('Split', 'MSE', 'RMSE', 'MAPE', 'MAE')
     print_and_write(f, txt)
     for key, dataloader, c in zip(titles, dataloader_list, colors):
-        timstamps, targets, preds, mse, mape, l1 = run_model(model, dataloader, factors)
+        timstamps, targets, preds, mse, mape, l1 = run_model(model, dataloader, factors, split_name=key)
         all_timestamps += timstamps
         all_targets += list(targets)
         txt = print_format.format(key, round(mse, 3), round(np.sqrt(mse), 3), round(mape, 5), round(l1, 3))
