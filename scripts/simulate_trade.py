@@ -11,6 +11,7 @@ import matplotlib.pyplot as plt
 from argparse import ArgumentParser
 from pl_modules.data_module import CMambaDataModule
 from data_utils.data_transforms import DataTransform
+from tqdm import tqdm
 import warnings
 
 warnings.simplefilter(action='ignore', category=FutureWarning)
@@ -147,12 +148,12 @@ def max_drawdown(prices):
 
 
 @torch.no_grad()
-def run_model(model, dataloader, factors=None):
+def run_model(model, dataloader, factors=None, desc='Simulate'):
     target_list = []
     preds_list = []
     timetamps = []
     with torch.no_grad():
-        for batch in dataloader:
+        for batch in tqdm(dataloader, desc=desc):
             ts = batch.get('Timestamp').numpy().reshape(-1)
             target = batch.get(model.y_key).numpy().reshape(-1)
             features = batch.get('features').to(model.device)
@@ -222,7 +223,7 @@ if __name__ == '__main__':
         factors = None
         if normalize:
             factors = data_module.factors
-        timstamps, targets, preds = run_model(model, test_loader, factors)
+        timstamps, targets, preds = run_model(model, test_loader, factors, desc=conf)
 
         data = test_loader.dataset.data
         tmp = data.get('Close')
