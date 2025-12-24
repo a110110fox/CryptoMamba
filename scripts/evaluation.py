@@ -5,6 +5,7 @@ import yaml
 import torch
 import matplotlib
 import numpy as np
+from tqdm import tqdm
 from utils import io_tools
 from datetime import datetime
 import pytorch_lightning as pl
@@ -138,7 +139,7 @@ def run_model(model, dataloader, factors=None):
     preds_list = []
     timetamps = []
     with torch.no_grad():
-        for batch in dataloader:
+        for batch in tqdm(dataloader, total=len(dataloader)):
             ts = batch.get('Timestamp').numpy().reshape(-1)
             target = batch.get(model.y_key).numpy().reshape(-1)
             features = batch.get('features').to(model.device)
