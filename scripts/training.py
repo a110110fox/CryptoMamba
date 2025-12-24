@@ -122,7 +122,6 @@ def load_model(config, logger_type):
 
     model_config.get('params')['logger_type'] = logger_type
     model = io_tools.instantiate_from_config(model_config)
-    model.cuda()
     model.train()
     return model, normalize
 
@@ -145,6 +144,8 @@ if __name__ == "__main__":
     test_transform = DataTransform(is_train=False, use_volume=use_volume, additional_features=config.get('additional_features', []))
 
     model, normalize = load_model(config, args.logger_type)
+    if args.accelerator != 'cpu':
+        model.cuda()
 
     tmp = vars(args)
     tmp.update(config)

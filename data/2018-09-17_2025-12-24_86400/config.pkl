@@ -1,0 +1,16 @@
+additional_features: []
+data_path: ./data/one_day_pred.csv
+date_format: '%Y-%m-%d'
+end_date: '2025-12-24'
+jumps: 86400
+root: ./data
+start_date: '2018-09-17'
+test_interval:
+- '2024-12-24'
+- '2025-12-24'
+train_interval:
+- '2018-09-17'
+- '2023-12-24'
+val_interval:
+- '2023-12-24'
+- '2024-12-24'

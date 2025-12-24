@@ -129,7 +129,8 @@ class DataConverter:
     def load_data(self):
         df = pd.read_csv(self.data_path)
         if 'Timestamp' not in df.keys():
-            dates = df.get('Date').to_list()
+            df = df.dropna(subset=['Date'])
+            dates = df.get('Date').astype(str).to_list()
             df['Timestamp'] = [self.generate_timestamp(x) for x in dates]
         if self.start_date is None:
             self.start_date = self.convert_timestamp(min(list(df.get('Timestamp')))).strftime(self.date_format)
