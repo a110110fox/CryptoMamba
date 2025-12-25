@@ -1,0 +1,29 @@
+# PyTorch
+*.pt
+*.pth
+
+# Logs
+logs/
+training.log
+
+# Results
+Results/
+
+# Data
+data/
+
+# Jupyter
+.ipynb_checkpoints
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+
+# OS
+.DS_Store
