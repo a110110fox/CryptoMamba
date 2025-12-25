@@ -1,6 +1,7 @@
 import os, sys, pathlib
 sys.path.insert(0, os.path.dirname(pathlib.Path(__file__).parent.absolute()))
 
+from utils.color_script import colorize
 import yaml
 import torch
 import matplotlib
@@ -96,13 +97,6 @@ def get_args():
 
     args = parser.parse_args()
     return args
-
-def print_and_write(file, txt, add_new_line=True):
-    print(txt)
-    if add_new_line:
-        file.write(f'{txt}\n')
-    else:
-        file.write(txt)
 
 def save_all_hparams(log_dir, args):
     if not os.path.exists(log_dir):
@@ -213,19 +207,36 @@ if __name__ == "__main__":
     f, plot_path = init_dirs(args, name)
 
     plt.figure(figsize=(20, 10))
-    print_format = '{:^7} {:^15} {:^10} {:^7} {:^10}'
-    txt = print_format.format('Split', 'MSE', 'RMSE', 'MAPE', 'MAE')
-    print_and_write(f, txt)
+    header = "{:^7} {:^15} {:^10} {:^7} {:^10}".format(
+        "Split", "MSE", "RMSE", "MAPE", "MAE"
+    )
+    print(colorize(header, "bold"))
+    f.write(f"{header}\n")
+
     for key, dataloader, c in zip(titles, dataloader_list, colors):
-        timstamps, targets, preds, mse, mape, l1 = run_model(model, dataloader, factors)
+        timstamps, targets, preds, mse, mape, l1 = run_model(
+            model, dataloader, factors
+        )
         all_timestamps += timstamps
         all_targets += list(targets)
-        txt = print_format.format(key, round(mse, 3), round(np.sqrt(mse), 3), round(mape, 5), round(l1, 3))
-        print_and_write(f, txt)
-        # plt.plot(timstamps, preds, color=c)
+
+        # Colorize metrics
+        mse_str = colorize(f"{round(mse, 3):<15}", "cyan")
+        rmse_str = colorize(f"{round(np.sqrt(mse), 3):<10}", "magenta")
+        mape_str = colorize(f"{round(mape, 5):<7}", "yellow")
+        l1_str = colorize(f"{round(l1, 3):<10}", "blue")
+
+        row_format = f"{colorize(key, 'green'):^7} {mse_str} {rmse_str} {mape_str} {l1_str}"
+        print(row_format)
+        f.write(
+            f"{key:^7} {round(mse, 3):^15} {round(np.sqrt(mse), 3):^10} {round(mape, 5):^7} {round(l1, 3):^10}\n"
+        )
+
         sns.lineplot(x=timstamps, y=preds, color=c, linewidth=2.5, label=key)
 
-    sns.lineplot(x=all_timestamps, y=all_targets, color='blue', zorder=0, linewidth=2.5, label='Target')
+    sns.lineplot(
+        x=all_timestamps, y=all_targets, color="blue", zorder=0, linewidth=2.5, label="Target"
+    )
     plt.legend()
     plt.ylabel('Price ($)')
     plt.xlim([all_timestamps[0], all_timestamps[-1]])

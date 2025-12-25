@@ -1,6 +1,7 @@
 import os, sys, pathlib
 sys.path.insert(0, os.path.dirname(pathlib.Path(__file__).parent.absolute()))
 
+from utils.color_script import colorize
 import torch
 import numpy as np
 import seaborn as sns
@@ -237,8 +238,12 @@ if __name__ == '__main__':
                                          balance=args.balance, mode=args.trade_mode, 
                                          risk=args.risk, y_key=model.y_key)
 
-        print(f'{conf} -- Final balance: {round(balance, 2)}')
-        print(f'{conf} -- Maximum Draw Down : {round(max_drawdown(balance_in_time) * 100, 2)}')
+        # Colorize the output
+        balance_str = colorize(f"{round(balance, 2)}", "green" if balance > args.balance else "red")
+        drawdown_str = colorize(f"{round(max_drawdown(balance_in_time) * 100, 2)}%", "yellow")
+
+        print(f"{colorize(conf, 'bold')} -- Final balance: {balance_str}")
+        print(f"{colorize(conf, 'bold')} -- Maximum Draw Down: {drawdown_str}")
 
         label = conf.replace("_nv", "").replace("_v", "")
         label = LABEL_DICT.get(label)
