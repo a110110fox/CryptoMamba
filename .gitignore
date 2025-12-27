@@ -1,0 +1,12 @@
+# PyTorch Lightning
+logs/
+checkpoints/
+
+# Results
+Results/
+
+# Python
+__pycache__/
+*.pyc
+
+# Data
