@@ -97,7 +97,7 @@ def save_all_hparams(log_dir, args):
     with open(log_dir + '/hparams.yaml', 'w') as f:
         yaml.dump(save_dict, f)
 
-def load_model(config, ckpt_path):
+def load_model(config, ckpt_path, accelerator):
     arch_config = io_tools.load_config_from_yaml('configs/models/archs.yaml')
     model_arch = config.get('model')
     model_config_path = f'{ROOT}/configs/models/{arch_config.get(model_arch)}'
@@ -105,7 +105,8 @@ def load_model(config, ckpt_path):
     normalize = model_config.get('normalize', False)
     model_class = io_tools.get_obj_from_str(model_config.get('target'))
     model = model_class.load_from_checkpoint(ckpt_path, **model_config.get('params'))
-    model.cuda()
+    if accelerator == 'gpu':
+        model.cuda()
     return model, normalize
 
 @torch.no_grad()
@@ -142,7 +143,7 @@ if __name__ == "__main__":
     data_config = io_tools.load_config_from_yaml(f"{ROOT}/configs/data_configs/{config.get('data_config')}.yaml")
 
     use_volume = config.get('use_volume', args.use_volume)
-    model, normalize = load_model(config, args.ckpt_path)
+    model, normalize = load_model(config, args.ckpt_path, args.accelerator)
 
     data = pd.read_csv(args.data_path)
     if 'Date' in data.keys():
@@ -205,7 +206,10 @@ if __name__ == "__main__":
     today = float(x[close_idx, -1])
 
     with torch.no_grad():
-        pred = float(model(x[None, ...].cuda()).cpu()) * scale_pred + shift_pred
+        if args.accelerator == 'gpu':
+            pred = float(model(x[None, ...].cuda()).cpu()) * scale_pred + shift_pred
+        else:
+            pred = float(model(x[None, ...]).cpu()) * scale_pred + shift_pred
 
     print('')
     print_and_write(txt_file, f'Prediction date: {pred_date}\nPrediction: {round(pred, 2)}\nToday value: {round(today, 2)}')

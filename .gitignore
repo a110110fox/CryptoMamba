@@ -1,0 +1,15 @@
+# Pycache
+__pycache__/
+
+# Checkpoints
+*.ckpt
+
+# Logs
+*.log
+
+# Results
+*.jpg
+*.tfevents.*
+
+# Data
+data/
