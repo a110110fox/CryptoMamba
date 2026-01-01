@@ -97,15 +97,16 @@ def save_all_hparams(log_dir, args):
     with open(log_dir + '/hparams.yaml', 'w') as f:
         yaml.dump(save_dict, f)
 
-def load_model(config, ckpt_path):
+def load_model(config, ckpt_path, accelerator):
     arch_config = io_tools.load_config_from_yaml('configs/models/archs.yaml')
     model_arch = config.get('model')
     model_config_path = f'{ROOT}/configs/models/{arch_config.get(model_arch)}'
     model_config = io_tools.load_config_from_yaml(model_config_path)
     normalize = model_config.get('normalize', False)
     model_class = io_tools.get_obj_from_str(model_config.get('target'))
-    model = model_class.load_from_checkpoint(ckpt_path, **model_config.get('params'))
-    model.cuda()
+    device = torch.device("cuda" if accelerator == "gpu" and torch.cuda.is_available() else "cpu")
+    model = model_class.load_from_checkpoint(ckpt_path, map_location=device, **model_config.get('params'))
+    model.to(device)
     return model, normalize
 
 @torch.no_grad()
@@ -142,7 +143,7 @@ if __name__ == "__main__":
     data_config = io_tools.load_config_from_yaml(f"{ROOT}/configs/data_configs/{config.get('data_config')}.yaml")
 
     use_volume = config.get('use_volume', args.use_volume)
-    model, normalize = load_model(config, args.ckpt_path)
+    model, normalize = load_model(config, args.ckpt_path, args.accelerator)
 
     data = pd.read_csv(args.data_path)
     if 'Date' in data.keys():
@@ -205,28 +206,35 @@ if __name__ == "__main__":
     today = float(x[close_idx, -1])
 
     with torch.no_grad():
-        pred = float(model(x[None, ...].cuda()).cpu()) * scale_pred + shift_pred
+        device = torch.device("cuda" if args.accelerator == "gpu" and torch.cuda.is_available() else "cpu")
+        pred = float(model(x[None, ...].to(device)).cpu()) * scale_pred + shift_pred
 
+    # UX IMPROVEMENT: Add emojis and formatting for better readability
     print('')
-    print_and_write(txt_file, f'Prediction date: {pred_date}\nPrediction: {round(pred, 2)}\nToday value: {round(today, 2)}')
+    print_and_write(txt_file, f'🗓️  **Prediction Date:** {pred_date}')
+    print_and_write(txt_file, f'📈  **Predicted Price:** ${round(pred, 2)}')
+    print_and_write(txt_file, f'📊  **Current Price:** ${round(today, 2)}')
+    print_and_write(txt_file, '---')
 
+    # Smart Trade Suggestion
     b, s = buy_sell_smart(today, pred, 100, 100, risk=args.risk)
     if b < 100:
         tmp = round((100 - b), 2)
-        print_and_write(txt_file, f'Smart trade: {tmp}% buy')
+        print_and_write(txt_file, f'🧠  **Smart Trade:** `BUY` {tmp}% of your assets.')
     if s < 100:
         tmp = round((100 - s), 2)
-        print_and_write(txt_file, f'Smart trade: {tmp}% sell')
+        print_and_write(txt_file, f'🧠  **Smart Trade:** `SELL` {tmp}% of your assets.')
 
+    # Vanilla Trade Suggestion
     b, s = buy_sell_vanilla(today, pred, 100, 100)
     if b < 100:
         assert b == 0
-        print_and_write(txt_file, f'Vanilla trade: buy')
+        print_and_write(txt_file, f'🍦  **Vanilla Trade:** `BUY`')
     elif s < 100:
         assert s == 0
-        print_and_write(txt_file, f'Vanilla trade: sell')
+        print_and_write(txt_file, f'🍦  **Vanilla Trade:** `SELL`')
     else:
-        print_and_write(txt_file, f'Vanilla trade: -')
+        print_and_write(txt_file, f'🍦  **Vanilla Trade:** `HOLD`')
 
     
 
