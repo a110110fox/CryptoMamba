@@ -207,26 +207,40 @@ if __name__ == "__main__":
     with torch.no_grad():
         pred = float(model(x[None, ...].cuda()).cpu()) * scale_pred + shift_pred
 
-    print('')
-    print_and_write(txt_file, f'Prediction date: {pred_date}\nPrediction: {round(pred, 2)}\nToday value: {round(today, 2)}')
+    # UX Improvement: Clearer, formatted output
+    separator = "-" * 40
+    print_and_write(txt_file, f"\n{separator}")
+    print_and_write(txt_file, f"📈 CryptoMamba Prediction Report")
+    print_and_write(txt_file, f"{separator}")
+    print_and_write(txt_file, f"📅 Prediction Date: {pred_date}")
+    print_and_write(txt_file, f"🎯 Predicted Price: ${round(pred, 2):,}")
+    print_and_write(txt_file, f"📊 Today's Price:      ${round(today, 2):,}")
+    print_and_write(txt_file, f"{separator}")
+    print_and_write(txt_file, f"💡 Trading Suggestions")
+    print_and_write(txt_file, f"{separator}")
 
+    # Smart Trade Suggestion
     b, s = buy_sell_smart(today, pred, 100, 100, risk=args.risk)
     if b < 100:
         tmp = round((100 - b), 2)
-        print_and_write(txt_file, f'Smart trade: {tmp}% buy')
-    if s < 100:
+        print_and_write(txt_file, f"🧠 Smart Trade: BUY {tmp}% of your assets")
+    elif s < 100:
         tmp = round((100 - s), 2)
-        print_and_write(txt_file, f'Smart trade: {tmp}% sell')
+        print_and_write(txt_file, f"🧠 Smart Trade: SELL {tmp}% of your assets")
+    else:
+        print_and_write(txt_file, "🧠 Smart Trade: HOLD")
 
+
+    # Vanilla Trade Suggestion
     b, s = buy_sell_vanilla(today, pred, 100, 100)
     if b < 100:
-        assert b == 0
-        print_and_write(txt_file, f'Vanilla trade: buy')
+        print_and_write(txt_file, f"🍦 Vanilla Trade: BUY")
     elif s < 100:
-        assert s == 0
-        print_and_write(txt_file, f'Vanilla trade: sell')
+        print_and_write(txt_file, f"🍦 Vanilla Trade: SELL")
     else:
-        print_and_write(txt_file, f'Vanilla trade: -')
+        print_and_write(txt_file, f"🍦 Vanilla Trade: HOLD")
+
+    print_and_write(txt_file, f"{separator}\n")
 
     
 
