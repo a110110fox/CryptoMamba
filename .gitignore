@@ -1,0 +1,8 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+
+# Logs and checkpoints
+logs/
+checkpoints/
+Results/
