@@ -108,7 +108,7 @@ def save_all_hparams(log_dir, args):
         yaml.dump(save_dict, f)
 
 
-def load_model(config, logger_type):
+def load_model(config, logger_type, accelerator):
     arch_config = io_tools.load_config_from_yaml('configs/models/archs.yaml')
     model_arch = config.get('model')
     model_config_path = f'{ROOT}/configs/models/{arch_config.get(model_arch)}'
@@ -122,7 +122,8 @@ def load_model(config, logger_type):
 
     model_config.get('params')['logger_type'] = logger_type
     model = io_tools.instantiate_from_config(model_config)
-    model.cuda()
+    if accelerator == 'gpu':
+        model.cuda()
     model.train()
     return model, normalize
 
@@ -144,7 +145,7 @@ if __name__ == "__main__":
     val_transform = DataTransform(is_train=False, use_volume=use_volume, additional_features=config.get('additional_features', []))
     test_transform = DataTransform(is_train=False, use_volume=use_volume, additional_features=config.get('additional_features', []))
 
-    model, normalize = load_model(config, args.logger_type)
+    model, normalize = load_model(config, args.logger_type, args.accelerator)
 
     tmp = vars(args)
     tmp.update(config)

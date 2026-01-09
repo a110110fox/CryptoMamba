@@ -120,7 +120,7 @@ def init_dirs(args, name):
     plot_path = f'{path}/pred.jpg'
     return txt_file, plot_path
 
-def load_model(config, ckpt_path):
+def load_model(config, ckpt_path, accelerator):
     arch_config = io_tools.load_config_from_yaml('configs/models/archs.yaml')
     model_arch = config.get('model')
     model_config_path = f'{ROOT}/configs/models/{arch_config.get(model_arch)}'
@@ -128,7 +128,8 @@ def load_model(config, ckpt_path):
     normalize = model_config.get('normalize', False)
     model_class = io_tools.get_obj_from_str(model_config.get('target'))
     model = model_class.load_from_checkpoint(ckpt_path, **model_config.get('params'))
-    model.cuda()
+    if accelerator == 'gpu':
+        model.cuda()
     model.eval()
     return model, normalize
 
@@ -185,7 +186,7 @@ if __name__ == "__main__":
     val_transform = DataTransform(is_train=False, use_volume=use_volume, additional_features=config.get('additional_features', []))
     test_transform = DataTransform(is_train=False, use_volume=use_volume, additional_features=config.get('additional_features', []))
 
-    model, normalize = load_model(config, args.ckpt_path)
+    model, normalize = load_model(config, args.ckpt_path, args.accelerator)
     data_module = CMambaDataModule(data_config,
                                    train_transform=train_transform,
                                    val_transform=val_transform,
