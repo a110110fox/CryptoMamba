@@ -208,25 +208,33 @@ if __name__ == "__main__":
         pred = float(model(x[None, ...].cuda()).cpu()) * scale_pred + shift_pred
 
     print('')
-    print_and_write(txt_file, f'Prediction date: {pred_date}\nPrediction: {round(pred, 2)}\nToday value: {round(today, 2)}')
+    print_and_write(txt_file, '----------------------------------------')
+    print_and_write(txt_file, f'📈 Prediction for {pred_date}')
+    print_and_write(txt_file, '----------------------------------------')
+    print_and_write(txt_file, f'🔮 Predicted Price: ${round(pred, 2)}')
+    print_and_write(txt_file, f'📊 Today\'s Value:   ${round(today, 2)}')
+    print_and_write(txt_file, '----------------------------------------')
+    print_and_write(txt_file, '💡 Trading Suggestions')
+    print_and_write(txt_file, '----------------------------------------')
 
     b, s = buy_sell_smart(today, pred, 100, 100, risk=args.risk)
     if b < 100:
         tmp = round((100 - b), 2)
-        print_and_write(txt_file, f'Smart trade: {tmp}% buy')
+        print_and_write(txt_file, f'🧠 Smart Trade: {tmp}% buy')
     if s < 100:
         tmp = round((100 - s), 2)
-        print_and_write(txt_file, f'Smart trade: {tmp}% sell')
+        print_and_write(txt_file, f'🧠 Smart Trade: {tmp}% sell')
 
     b, s = buy_sell_vanilla(today, pred, 100, 100)
     if b < 100:
         assert b == 0
-        print_and_write(txt_file, f'Vanilla trade: buy')
+        print_and_write(txt_file, f'🍦 Vanilla Trade: buy')
     elif s < 100:
         assert s == 0
-        print_and_write(txt_file, f'Vanilla trade: sell')
+        print_and_write(txt_file, f'🍦 Vanilla Trade: sell')
     else:
-        print_and_write(txt_file, f'Vanilla trade: -')
+        print_and_write(txt_file, f'🍦 Vanilla Trade: -')
+    print_and_write(txt_file, '----------------------------------------')
 
     
 
